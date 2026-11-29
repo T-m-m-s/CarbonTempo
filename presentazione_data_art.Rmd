@@ -370,10 +370,12 @@ sampler_pads |>
 - **`INCIDI VINILE`:** registra un giro del loop e genera un **vinile 12" PNG** (solchi incisi dall'esterno verso l'interno, bagliore legato alla temperatura, etichetta con l'anello del mix carbone/petrolio/gas)
 
 ```{r, results='asis'}
-if (file.exists("screenshot_sampler.png")) {
-  cat('<p><img src="screenshot_sampler.png" style="max-height:210px; border:1px solid #4a3c2f; border-radius:6px;"></p>')
-} else {
-  cat('<p class="small">[Opzionale: salva uno screenshot come <code>screenshot_sampler.png</code> per mostrarlo qui]</p>')
+imgs <- c("screenshot_sampler.png", "screenshot_vinile.png")
+imgs <- imgs[file.exists(imgs)]
+if (length(imgs) > 0) {
+  cat('<p style="display:flex; gap:12px; align-items:center;">',
+      sprintf('<img src="%s" style="max-height:250px; border:1px solid #4a3c2f; border-radius:6px;">', imgs),
+      '</p>')
 }
 cat(sprintf('<p>Apri il sampler locale (100%% offline): <a href="%s">%s</a></p>', LINK_SAMPLER, LINK_SAMPLER))
 ```
