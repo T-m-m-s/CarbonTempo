@@ -865,7 +865,6 @@
               <button type="button" class="brush-btn" data-brush="2">2×</button>
               <button type="button" class="brush-btn" data-brush="3">3×</button>
             </div>
-            <button id="btn-memory-toggle" class="btn btn-sm" style="border-color: #38bdf8; color: #38bdf8;" title="Nel 2025/2050 sovrappone in sottofondo i pad del 1990 sui battiti forti">MEMORIA: ON</button>
             <button id="btn-load-preset" class="btn btn-sm" style="border-color: var(--accent); color: var(--accent);">CARICA PRESET ERA</button>
             <button id="btn-clear-pattern" class="btn btn-sm">PULISCI</button>
           </div>
@@ -1069,8 +1068,8 @@
         { 14: 2 }, null, null, { 7: 2, 15: 2 }
       ]),
       "2025": makePreset(128, [
-        { 0: 12, 2: 12, 3: 12, 6: 8, 8: 12, 10: 12, 11: 12, 14: 8, 15: 12 },
-        { 0: 13, 3: 13, 6: 13, 8: 9, 11: 13, 14: 13 },
+        { 0: 12, 2: 12, 3: 12, 6: 12, 8: 12, 10: 12, 11: 12, 14: 12, 15: 12 },
+        { 0: 13, 3: 13, 6: 13, 8: 13, 11: 13, 14: 13 },
         { 0: 14, 4: 14, 8: 14, 11: 14, 12: 14, 14: 14 },
         { 2: 15, 4: 15, 6: 15, 7: 15, 10: 15, 12: 15, 14: 15, 15: 15 }
       ], [
@@ -1102,7 +1101,6 @@
     let isPlaying = false;
     let bpm = 86;
     let musicalScaleOn = true;
-    let historicalLayerOn = true;
     let splitBrush = 1;
     let vizMode = "waveform";
     const sequenceTracks = Array.from({ length: 4 }, () => Array(16).fill(null));
@@ -1805,10 +1803,6 @@
             const subVel = splits === 1 ? 1.0 : 0.72 + (k / (splits - 1)) * 0.28;
             triggerPadSound(PAD_DEFINITIONS[padId], hitTime, stepIdx, lenScale, subVel);
           }
-          // Strato memoria storica: nel 2025/2050 i pad del 1990 risuonano sotto i battiti forti
-          if (historicalLayerOn && (currentDecade === "2025" || currentDecade === "2050") && padId >= 12 && (stepIdx === 0 || stepIdx === 8)) {
-            triggerPadSound(PAD_DEFINITIONS[padId - 4], when + 0.008, stepIdx, 0.85, 0.38);
-          }
         }
       }
 
@@ -2159,7 +2153,13 @@
       ctx.globalCompositeOperation = "lighter";
       ctx.lineWidth = 1.6;
       ctx.lineJoin = "round";
-      const rOuter = 484, rInner = 204;
+      // Copertura: i solchi arrivano verso il centro in proporzione alle emissioni globali
+      const coverage = Math.min(1, 0.3 + 0.7 * d.co2Global / 42000);
+      const rOuter = 484, rInner = rOuter - (rOuter - 204) * coverage;
+      // Profondità: ampiezza dell'onda legata alla saturazione dell'epoca
+      const amp = 6 + 26 * Math.min(1, d.drive / 54);
+      // Deformazione termica: più caldo = disco più ondulato e ovale
+      const warp = d.tempAnomaly;
 
       frames.forEach((f, i) => {
         let sum = 0;
@@ -2179,8 +2179,9 @@
         for (let j = 0; j <= M; j++) {
           const k = j <= M / 2 ? j : M - j;
           const a = (j / M) * Math.PI * 2 - Math.PI / 2;
-          const r = R + ((f[k] - 128) / 128) * 18;
-          const x = cx + Math.cos(a) * r;
+          const wob = 1 + 0.022 * warp * (0.6 * Math.sin(2 * a + 0.7) + 0.4 * Math.sin(3 * a + i * 0.04));
+          const r = R * wob + ((f[k] - 128) / 128) * amp;
+          const x = cx + Math.cos(a) * r * (1 + 0.025 * warp);
           const y = cy + Math.sin(a) * r;
           if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y);
         }
@@ -2317,7 +2318,7 @@
       ctx.stroke();
 
       document.getElementById("art-msg").textContent =
-        "Vinile inciso dal tuo loop (dall'esterno verso il centro): la forma dei solchi è l'onda sonora, il bagliore segue l'anomalia termica e l'anello sull'etichetta mostra il mix carbone/petrolio/gas dell'epoca.";
+        "Vinile inciso dal tuo loop (dall'esterno verso il centro): la forma dei solchi è l'onda sonora, quanto i solchi coprono il disco segue le emissioni globali, la loro profondità la saturazione dell'epoca, la deformazione e il bagliore l'anomalia termica; l'anello sull'etichetta mostra il mix carbone/petrolio/gas.";
       document.getElementById("art-modal").classList.remove("hidden");
     }
 
@@ -2359,13 +2360,6 @@
         document.querySelectorAll(".brush-btn").forEach(b => {
           b.classList.toggle("active", Number(b.dataset.brush) === splitBrush);
         });
-      });
-
-      document.getElementById("btn-memory-toggle").addEventListener("click", (e) => {
-        historicalLayerOn = !historicalLayerOn;
-        e.target.textContent = historicalLayerOn ? "MEMORIA: ON" : "MEMORIA: OFF";
-        e.target.style.borderColor = historicalLayerOn ? "#38bdf8" : "var(--border)";
-        e.target.style.color = historicalLayerOn ? "#38bdf8" : "var(--muted)";
       });
 
       document.getElementById("input-bpm").addEventListener("change", (e) => {

@@ -1,6 +1,6 @@
 ---
 title: "The carbon footprint of nations: analisi dei dati OWID CO2"
-author: "Samuele Antonello 162640, Tommaso Trentin 167340, Marco Ungaro ..."
+author: "Samuele Antonello 162640, Tommaso Trentin 167340, Marco Ungaro 168934"
 date: "`r format(Sys.Date(), '%d/%m/%Y')`"
 output:
   prettydoc::html_pretty:
@@ -407,6 +407,20 @@ Il file `sampler_data.json` alimenta direttamente la web app autonoma `sampler.h
 - **Fedeltà analitica e resa musicale:** un selettore permette di passare dalla modalità musicale (`Scala: Do minore`, con progressione armonica su 2 battute e accordi a 3 voci sul synth) alle frequenze pure (`Hz grezzi`) calcolate in R.
 - **Gestione pulita della persistenza (`cumulative_co2`):** `decay_sec` regola la mandata verso un riverbero stereo e un delay sincronizzato ai BPM, mentre una saturazione analogica normalizzata (`tanh`) e un *Limiter* master (`DynamicsCompressorNode`) evitano qualsiasi distorsione digitale anche nei pattern più densi del 2025 e dello scenario proiettivo 2050.
 - **Sequencer a 16 step e incisione del vinile:** oltre ai 5 preset storici (`86 → 140 BPM`) e alla modalità guidata `PLAY STORIA (1900→2050)`, il pulsante `INCIDI VINILE` registra un giro del loop e lo trasforma in un'immagine PNG 1200×1200 a forma di disco 33 giri, i cui solchi seguono l'onda sonora e il colore dell'etichetta riporta il mix carbone/petrolio/gas dell'epoca.
+
+### Come viene inciso il vinile
+
+Durante un giro del loop il sampler legge circa 60 volte al secondo la forma d'onda in uscita (`AnalyserNode`). Ogni lettura diventa un solco circolare, tracciato dal bordo verso il centro come farebbe una puntina. Oltre al suono, quattro variabili dell'epoca modificano la forma del disco, così che ogni anno produca un vinile riconoscibile:
+
+| Elemento del disco | Variabile | Effetto visivo |
+|---|---|---|
+| Forma dei solchi | onda sonora registrata | Ogni solco riproduce il segnale audio di quell'istante |
+| Copertura del disco | `co2` globale (Mt) | Nel 1900 (~2 Gt) i solchi occupano solo un anello esterno; nel 2025 (~39 Gt) arrivano quasi all'etichetta |
+| Profondità dei solchi | saturazione (`drive`) dell'epoca | Onde basse e regolari nel 1900, profonde e fitte nel 2025–2050 |
+| Deformazione e colore | anomalia termica (°C) | Più caldo = disco più ovale e ondulato, bagliore da blu ad arancio; il 2050 (+2,5 °C) appare "fuso dal calore" |
+| Anello sull'etichetta | quote `coal_co2`, `oil_co2`, `gas_co2` | Spicchi proporzionali al mix di combustibili |
+
+La deformazione termica è una scelta espressiva, non una misura: amplifica visivamente l'anomalia di temperatura, mentre copertura, profondità ed etichetta derivano direttamente dai valori OWID dell'epoca.
 
 # 6. Domande finali
 

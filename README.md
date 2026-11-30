@@ -48,6 +48,15 @@ Per rieseguire il **Knit** dei file `.Rmd` in RStudio (il file [`owid_co2.csv`](
 | `cumulative_co2` | Durata & riverbero (`decay_sec`) | Coda persistente (`0.25–2.45 s`) proporzionale all'accumulo storico |
 | `coal_co2`, `oil_co2`, `gas_co2` | Carattere timbrico & etichetta | Modellano filtro/armoniche e l'anello colorato sul vinile inciso |
 
+### Come viene inciso il vinile
+
+`INCIDI VINILE` registra un giro del loop: ogni lettura della forma d'onda (~60 al secondo) diventa un solco, tracciato dal bordo verso il centro. Oltre al suono, i dati dell'epoca cambiano la forma del disco:
+
+- **Copertura** ← `co2` globale: nel 1900 solo un anello esterno, nel 2025 quasi tutto il disco.
+- **Profondità dei solchi** ← saturazione (`drive`) dell'epoca: onde basse nel 1900, profonde nel 2025–2050.
+- **Deformazione e bagliore** ← anomalia termica: più caldo = disco più ovale e ondulato (scelta espressiva).
+- **Anello dell'etichetta** ← quote di carbone, petrolio e gas.
+
 ## Trasparenza e fonti
 
 - Tutti i valori di CO₂ (totali mondiali, per continente, pro capite, cumulativi, curva 1900–2025 e quote dei combustibili) provengono dal dataset **Our World in Data (1750–2025)**.

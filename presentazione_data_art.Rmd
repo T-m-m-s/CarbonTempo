@@ -1,7 +1,7 @@
 ---
 title: "CarbonTempo — Il suono delle emissioni"
 subtitle: "CO₂ come data art sonora e visiva"
-author: "Samuele Antonello 162640, Tommaso Trentin 167340, Marco Ungaro ..."
+author: "Samuele Antonello 162640, Tommaso Trentin 167340, Marco Ungaro 168934"
 date: "`r format(Sys.Date(), '%d/%m/%Y')`"
 output:
   ioslides_presentation:
@@ -262,22 +262,28 @@ world_pc_2025 <- data_continents |>
 
 data_countries |>
   filter(year == 2025, !is.na(co2_per_capita), !is.na(population), population > 1e6) |>
-  mutate(label = if_else(co2 > 1500 | co2_per_capita > 18 | country == "Italy", country, "")) |>
+  mutate(label = if_else(country %in% c(
+    "China", "India", "United States", "Russia", "Japan", "Germany", "Italy",
+    "Brazil", "Indonesia", "Nigeria", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain"
+  ), country, "")) |>
   ggplot(aes(x = population, y = co2_per_capita, size = co2)) +
   geom_hline(yintercept = world_pc_2025, linetype = "dashed", colour = "#b5a48b") +
   geom_point(alpha = 0.72, colour = palette_studio[3]) +
-  geom_text(aes(label = label), vjust = -0.8, size = 3.1, colour = "#f3ead8", check_overlap = TRUE) +
+  ggrepel::geom_text_repel(aes(label = label), size = 3.1, colour = "#f3ead8",
+                           segment.colour = "#7c6d58", min.segment.length = 0.2,
+                           box.padding = 0.4, max.overlaps = Inf, seed = 42) +
   scale_x_log10(labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
-  scale_size_continuous(range = c(2, 14), guide = "none") +
+  scale_size_continuous(range = c(2, 14), labels = scales::comma) +
   labs(
     subtitle = paste0("Paesi > 1M abitanti · Linea tratteggiata: media mondiale (", round(world_pc_2025, 2), " t/ab)"),
     x = "Popolazione (scala logaritmica)",
-    y = "CO₂ pro capite (tonnellate / persona)"
+    y = "CO₂ pro capite (tonnellate / persona)",
+    size = "CO₂ totale (Mt)"
   ) +
   theme_studio()
 ```
 
-## Continenti e mix di combustibili
+## Emissioni per continente
 
 ```{r}
 data_continents |>
@@ -290,7 +296,30 @@ data_continents |>
   theme_studio()
 ```
 
-<p class="small">Dal 2000 l'Asia accelera fino a 23.572 Mt (2025). Nel frattempo il mix fossile mondiale somma carbone (40,3%), petrolio (32,9%) e gas (20,7%).</p>
+<p class="small">Dal 2000 l'Asia accelera fino a 23.572 Mt (2025), superando da sola Europa, Nord America e Africa messe insieme.</p>
+
+## Il mix di combustibili fossili (1900–2025)
+
+```{r}
+data_continents |>
+  filter(country == "World", year >= 1900) |>
+  select(year, coal_co2, oil_co2, gas_co2) |>
+  pivot_longer(c(coal_co2, oil_co2, gas_co2), names_to = "fuel", values_to = "co2") |>
+  mutate(fuel = factor(fuel, levels = c("coal_co2", "oil_co2", "gas_co2"),
+                       labels = c("Carbone", "Petrolio", "Gas naturale"))) |>
+  ggplot(aes(x = year, y = co2, fill = fuel)) +
+  geom_area(alpha = 0.9) +
+  scale_fill_manual(values = c("Carbone" = "#475569", "Petrolio" = "#d97706", "Gas naturale" = "#0284c7"),
+                    name = NULL) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    subtitle = "Escluse le fonti minori (cemento e flaring, ~6% nel 2025)",
+    x = "Anno", y = "Emissioni annuali (milioni di tonnellate)"
+  ) +
+  theme_studio()
+```
+
+<p class="small">Carbone al 95,7% nel 1900; il petrolio è la prima fonte tra il 1968 e il 2004; nel 2025 carbone 40,3%, petrolio 32,9%, gas 20,7%. Una transizione <em>additiva</em>: ogni nuova fonte si somma alle precedenti. Gli stessi colori formano l'anello sull'etichetta del vinile.</p>
 
 ## Dal dato al suono: la mappatura
 
@@ -367,7 +396,8 @@ sampler_pads |>
 
 - **16 pad live** (mouse/touch/tastiera `1–V`) + **sequencer a 16 step** (1 battuta in sedicesimi con swing)
 - **`PLAY STORIA (1900→2050)`:** attraversa automaticamente tutte le 5 epoche in sequenza
-- **`INCIDI VINILE`:** registra un giro del loop e genera un **vinile 12" PNG** (solchi incisi dall'esterno verso l'interno, bagliore legato alla temperatura, etichetta con l'anello del mix carbone/petrolio/gas)
+- **`INCIDI VINILE`:** registra un giro del loop e genera un **vinile 12" PNG**: ogni solco è l'onda sonora di un istante, incisa dal bordo verso il centro
+- **Il disco cambia con i dati:** copertura ← emissioni globali, profondità dei solchi ← saturazione, deformazione e bagliore ← anomalia termica, anello dell'etichetta ← mix carbone/petrolio/gas
 
 ```{r, results='asis'}
 imgs <- c("screenshot_sampler.png", "screenshot_vinile.png")
@@ -387,7 +417,7 @@ cat(sprintf('<p>Apri il sampler locale (100%% offline): <a href="%s">%s</a></p>'
 | **1900** | 86 BPM | Boom-bap essenziale, carbone al 95,7% | Spazio, pochi colpi puliti |
 | **1950** | 100 BPM | Groove sincopato, entra il petrolio (26,1%) | L'industria prende ritmo |
 | **1990** | 116 BPM | Breakbeat serrato, petrolio al 40,6% | Grande accelerazione globale |
-| **2025** | 128 BPM | Elettronica densa + pad del 1990 in sottofondo | Il passato accumulato pesa sul presente |
+| **2025** | 128 BPM | Elettronica densa, carbone/petrolio/gas al 40/33/21% | Picco storico delle emissioni |
 | **2050** | 140 BPM | Climax teso, leggera scordatura (+2.5 °C) | Scenario proiettivo, saturazione |
 
 ## Limiti, onestà dei dati e domande finali
@@ -404,4 +434,4 @@ cat(sprintf('<p>Apri il sampler locale (100%% offline): <a href="%s">%s</a></p>'
 - Opera interattiva offline: `sampler.html` (alimentata da `sampler_data.json`)
 - Dati: Our World in Data, *CO₂ and Greenhouse Gas Emissions*
 
-<p class="small">Samuele Antonello 162640, Tommaso Trentin 167340, ...</p>
+<p class="small">Samuele Antonello 162640, Tommaso Trentin 167340, Marco Ungaro 168934</p>

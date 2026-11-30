@@ -10,7 +10,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<meta name="author" content="Samuele Antonello 162640, Tommaso Trentin 167340, Marco Ungaro …" />
+<meta name="author" content="Samuele Antonello 162640, Tommaso Trentin 167340, Marco Ungaro 168934" />
 
 
 <title>The carbon footprint of nations: analisi dei dati OWID CO2</title>
@@ -151,8 +151,8 @@ code span.ot { color: #007020; }
 <h1 class="title toc-ignore project-name">The carbon footprint of
 nations: analisi dei dati OWID CO2</h1>
 <h4 class="author project-author">Samuele Antonello 162640, Tommaso
-Trentin 167340, Marco Ungaro …</h4>
-<h4 class="date project-date">27/11/2026</h4>
+Trentin 167340, Marco Ungaro 168934</h4>
+<h4 class="date project-date">30/11/2026</h4>
 </section>
 
 
@@ -1100,6 +1100,63 @@ un’immagine PNG 1200×1200 a forma di disco 33 giri, i cui solchi seguono
 l’onda sonora e il colore dell’etichetta riporta il mix
 carbone/petrolio/gas dell’epoca.</li>
 </ul>
+<div id="come-viene-inciso-il-vinile" class="section level3">
+<h3>Come viene inciso il vinile</h3>
+<p>Durante un giro del loop il sampler legge circa 60 volte al secondo
+la forma d’onda in uscita (<code>AnalyserNode</code>). Ogni lettura
+diventa un solco circolare, tracciato dal bordo verso il centro come
+farebbe una puntina. Oltre al suono, quattro variabili dell’epoca
+modificano la forma del disco, così che ogni anno produca un vinile
+riconoscibile:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Elemento del disco</th>
+<th>Variabile</th>
+<th>Effetto visivo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Forma dei solchi</td>
+<td>onda sonora registrata</td>
+<td>Ogni solco riproduce il segnale audio di quell’istante</td>
+</tr>
+<tr class="even">
+<td>Copertura del disco</td>
+<td><code>co2</code> globale (Mt)</td>
+<td>Nel 1900 (~2 Gt) i solchi occupano solo un anello esterno; nel 2025
+(~39 Gt) arrivano quasi all’etichetta</td>
+</tr>
+<tr class="odd">
+<td>Profondità dei solchi</td>
+<td>saturazione (<code>drive</code>) dell’epoca</td>
+<td>Onde basse e regolari nel 1900, profonde e fitte nel 2025–2050</td>
+</tr>
+<tr class="even">
+<td>Deformazione e colore</td>
+<td>anomalia termica (°C)</td>
+<td>Più caldo = disco più ovale e ondulato, bagliore da blu ad arancio;
+il 2050 (+2,5 °C) appare “fuso dal calore”</td>
+</tr>
+<tr class="odd">
+<td>Anello sull’etichetta</td>
+<td>quote <code>coal_co2</code>, <code>oil_co2</code>,
+<code>gas_co2</code></td>
+<td>Spicchi proporzionali al mix di combustibili</td>
+</tr>
+</tbody>
+</table>
+<p>La deformazione termica è una scelta espressiva, non una misura:
+amplifica visivamente l’anomalia di temperatura, mentre copertura,
+profondità ed etichetta derivano direttamente dai valori OWID
+dell’epoca.</p>
+</div>
 </div>
 </div>
 <div id="domande-finali" class="section level1">
